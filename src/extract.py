@@ -75,16 +75,25 @@ def profile_financial_data(df: pd.DataFrame) -> None:
         print(credit_summary)
 
 
-def generate_baseline(df: pd.DataFrame) -> dict:
+def generate_baseline(df: pd.DataFrame, isStandardised: bool = False) -> dict:
     """Record source metrics for post-migration reconciliation."""
+    
+    column_names = {
+        "loan_id": "loan_id" if isStandardised else "SK_ID_PREV",
+        "customer_id": "customer_id" if isStandardised else "SK_ID_CURR",
+        "requested_amount": "requested_amount" if isStandardised else "AMT_APPLICATION",
+        "credit_amount": "credit_amount" if isStandardised else "AMT_CREDIT",
+        "annuity_amount": "annuity_amount" if isStandardised else "AMT_ANNUITY",
+        "down_payment": "down_payment" if isStandardised else "AMT_DOWN_PAYMENT"
+    }
 
     return {
         "total_records": len(df),
-        "unique_loans": df["SK_ID_PREV"].nunique(),
-        "unique_customers": df["SK_ID_CURR"].nunique(),
-        "total_credit": df["AMT_CREDIT"].sum(),
-        "total_requested": df["AMT_APPLICATION"].sum(),
-        "total_annuity": df["AMT_ANNUITY"].sum(),
-        "total_down_payment": df["AMT_DOWN_PAYMENT"].sum(),
-        "missing_credit_amounts": df["AMT_CREDIT"].isna().sum()
+        "unique_loans": df[column_names["loan_id"]].nunique(),
+        "unique_customers": df[column_names["customer_id"]].nunique(),
+        "total_credit": df[column_names["credit_amount"]].sum(),
+        "total_requested": df[column_names["requested_amount"]].sum(),
+        "total_annuity": df[column_names["annuity_amount"]].sum(),
+        "total_down_payment": df[column_names["down_payment"]].sum(),
+        "missing_credit_amounts": df[column_names["credit_amount"]].isna().sum()
     }
